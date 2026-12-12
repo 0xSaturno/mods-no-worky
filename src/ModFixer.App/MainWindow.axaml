@@ -1,0 +1,68 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="using:ModFixer.App"
+        x:Class="ModFixer.App.MainWindow"
+        Title="Mods No Worky" Width="1000" Height="700" MinWidth="820" MinHeight="560"
+        Background="#FFFDF5" WindowStartupLocation="CenterScreen">
+  <Grid ColumnDefinitions="300,*" RowDefinitions="Auto,*,Auto" Margin="20">
+
+    <app:Doodle x:Name="TitleArt" Grid.ColumnSpan="2" Height="90" HorizontalAlignment="Left" RenderOptions.BitmapInterpolationMode="None" />
+
+    <DockPanel Grid.Row="1" Margin="0,8,20,0">
+      <CheckBox x:Name="WobbleBox" DockPanel.Dock="Bottom" Content="wobble (mandatory)" IsChecked="True" IsCheckedChanged="OnWobble" />
+      <StackPanel Spacing="10">
+        <app:Doodle x:Name="Mascot" Drawing="idle" Height="240" ZIndex="1" IsHitTestVisible="False" RenderTransform="translateY(0px)">
+          <app:Doodle.Transitions>
+            <Transitions>
+              <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" />
+            </Transitions>
+          </app:Doodle.Transitions>
+        </app:Doodle>
+        <Button x:Name="ScanButton" Classes="doodle" HorizontalAlignment="Center" Click="OnScan" AutomationProperties.Name="Scan my mods">
+          <app:Doodle Drawing="scan" Height="84" RenderOptions.BitmapInterpolationMode="None" />
+        </Button>
+        <Button x:Name="FixButton" Classes="doodle" HorizontalAlignment="Center" Click="OnFix" IsEnabled="False" AutomationProperties.Name="Fix the ticked mods">
+          <app:Doodle Drawing="fix" Height="84" RenderOptions.BitmapInterpolationMode="None" />
+        </Button>
+      </StackPanel>
+    </DockPanel>
+
+    <app:PixelFrame x:Name="Frame" Grid.Row="1" Grid.Column="1" Padding="12" PointerPressed="OnSkip">
+      <Panel RenderOptions.EdgeMode="Antialias" RenderOptions.TextRenderingMode="Antialias">
+        <TextBlock x:Name="EmptyText" FontSize="32" VerticalAlignment="Top" TextWrapping="Wrap" Margin="28,52,28,0" />
+        <DockPanel>
+        <Button x:Name="SelectAllButton" DockPanel.Dock="Top" IsVisible="False" Click="OnSelectAll" HorizontalAlignment="Right" Margin="0,2,4,6" />
+        <ScrollViewer AllowAutoHide="False">
+          <ItemsControl x:Name="ModList">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="app:ModRow">
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="8,7">
+                  <CheckBox IsChecked="{Binding Ticked}" IsVisible="{Binding CanFix}" VerticalAlignment="Top" MinWidth="34" AutomationProperties.Name="{Binding Name}" />
+                  <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="Bold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
+                    <TextBlock Text="{Binding Status}" FontSize="13" Foreground="{Binding Color}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Notes}" IsVisible="{Binding HasNotes}" FontSize="12" Foreground="#555555" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" Margin="10,0,0,0" VerticalAlignment="Top">
+                    <Button Classes="link" Content="copy details" IsVisible="{Binding HasDetails}" Click="OnCopyDetails" ToolTip.Tip="For mod makers: copies which textures and materials to fix by hand." />
+                    <Button Content="undo" IsVisible="{Binding CanUndo}" Click="OnUndo" ToolTip.Tip="Deletes the fix. Your mod stays as it was." />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+        </DockPanel>
+      </Panel>
+    </app:PixelFrame>
+
+    <DockPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="0,14,0,0">
+      <Button x:Name="FolderButton" DockPanel.Dock="Right" Content="change mods folder" Click="OnPickFolder" Margin="12,0,0,0" />
+      <Button x:Name="UndoAllButton" DockPanel.Dock="Right" IsVisible="False" Click="OnUndoAll" Margin="12,0,0,0" ToolTip.Tip="Deletes every fix in this folder. Your mods stay as they were." />
+      <StackPanel>
+        <TextBlock x:Name="StatusText" FontSize="15" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+        <TextBlock x:Name="FolderText" FontSize="12" Foreground="#555555" TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+    </DockPanel>
+  </Grid>
+</Window>

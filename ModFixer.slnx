@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/ModFixer.App/ModFixer.App.csproj" />
+  <Project Path="src/ModFixer.Cli/ModFixer.Cli.csproj" />
+  <Project Path="src/ModFixer.Core/ModFixer.Core.csproj" />
+</Solution>

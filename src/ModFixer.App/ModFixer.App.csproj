@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>ModsNoWorky</AssemblyName>
+    <AssemblyTitle>Mods No Worky</AssemblyTitle>
+    <Product>Mods No Worky</Product>
+    <RootNamespace>ModFixer.App</RootNamespace>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- UAssetTool asks for the server collector, which trades memory for speed this app doesn't need. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+  </PropertyGroup>
+
+  <!-- Here and not on the publish command line, where they would also apply to UAssetTool and fail. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <SelfContained>true</SelfContained>
+    <!-- UAssetTool is built as a library, but the SDK still takes it for an exe. -->
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.13" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.13" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.13" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.13" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ModFixer.Core\ModFixer.Core.csproj" />
+    <AvaloniaResource Include="doodles\*.png" />
+  </ItemGroup>
+
+  <!-- The exe is all anybody needs; the other projects leave these beside it. -->
+  <Target Name="OnlyTheExe" AfterTargets="Publish">
+    <ItemGroup>
+      <Leftover Include="$(PublishDir)*.pdb;$(PublishDir)UAssetTool.*.json" />
+    </ItemGroup>
+    <Delete Files="@(Leftover)" />
+  </Target>
+
+</Project>

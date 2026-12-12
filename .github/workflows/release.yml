@@ -1,0 +1,39 @@
+# Actions tab → Release → Run workflow. Builds the exe, zips it and publishes it as a GitHub release.
+# Run `modfixer-cli check` on your own PC first: it needs the game, so it can't run here.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, like 1.0.0
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      RELEASE_VERSION: ${{ inputs.version }}
+    steps:
+      - name: Check the version
+        run: if ($env:RELEASE_VERSION -notmatch '^\d+\.\d+\.\d+$') { throw "Use a version like 1.0.0, not '$env:RELEASE_VERSION'" }
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build
+        run: dotnet publish src/ModFixer.App -c Release -r win-x64 -o publish
+
+      - name: Zip
+        run: Compress-Archive publish/ModsNoWorky.exe ModsNoWorky.zip
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v$env:RELEASE_VERSION" ModsNoWorky.zip --title "Mods No Worky $env:RELEASE_VERSION" --target $env:GITHUB_SHA --generate-notes

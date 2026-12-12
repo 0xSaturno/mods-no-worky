@@ -1,0 +1,155 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:ModFixer.App"
+             x:Class="ModFixer.App.App"
+             RequestedThemeVariant="Light">
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#222222" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <Style Selector="Window">
+      <Setter Property="FontFamily" Value="Comic Sans MS, fonts:Inter#Inter" />
+    </Style>
+    <Style Selector="CheckBox">
+      <Setter Property="Template">
+        <ControlTemplate>
+          <StackPanel Orientation="Horizontal" Spacing="4" Background="Transparent">
+            <app:PixelTick Ticked="{TemplateBinding IsChecked}" VerticalAlignment="Center" />
+            <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" VerticalAlignment="Center" />
+          </StackPanel>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button:not(.doodle)">
+      <Setter Property="Background" Value="#DCDCDC" />
+      <Setter Property="Padding" Value="14,8" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <app:PixelFrame Fill="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+            <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                              RenderOptions.EdgeMode="Antialias" RenderOptions.TextRenderingMode="Antialias" />
+          </app:PixelFrame>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button:not(.doodle):pointerover">
+      <Setter Property="Background" Value="#FFF200" />
+    </Style>
+    <Style Selector="Button:not(.doodle):pressed">
+      <Setter Property="Background" Value="#FFC90E" />
+    </Style>
+    <Style Selector="Button:not(.doodle):disabled">
+      <Setter Property="Opacity" Value="0.35" />
+    </Style>
+    <Style Selector="Button:not(.doodle) /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="Black" />
+    </Style>
+    <!-- An old-school scroll bar: two arrow buttons and a block to drag. Only the vertical one is ever shown. -->
+    <Style Selector="ScrollBar:vertical">
+      <Setter Property="Width" Value="26" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Grid RowDefinitions="Auto,*,Auto" Background="Transparent">
+            <RepeatButton x:Name="PART_LineUpButton" Classes="arrow" />
+            <Track x:Name="PART_Track" Grid.Row="1" Orientation="Vertical" IsDirectionReversed="True"
+                   Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" ViewportSize="{TemplateBinding ViewportSize}"
+                   Value="{TemplateBinding Value, Mode=TwoWay}">
+              <Track.DecreaseButton>
+                <RepeatButton x:Name="PART_PageUpButton" Classes="page" />
+              </Track.DecreaseButton>
+              <Track.IncreaseButton>
+                <RepeatButton x:Name="PART_PageDownButton" Classes="page" />
+              </Track.IncreaseButton>
+              <Thumb x:Name="thumb" />
+            </Track>
+            <RepeatButton x:Name="PART_LineDownButton" Grid.Row="2" Classes="arrow" RenderTransform="scaleY(-1)" />
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ScrollBar:vertical Thumb">
+      <Setter Property="MinHeight" Value="40" />
+      <Setter Property="Background" Value="#DCDCDC" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <app:PixelFrame Fill="{TemplateBinding Background}" />
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ScrollBar:vertical RepeatButton.arrow">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="Background" Value="#DCDCDC" />
+      <Setter Property="Height" Value="26" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <app:PixelFrame Fill="{TemplateBinding Background}">
+            <Path Data="M5,0 h2 v2 h2 v2 h2 v2 h-10 v-2 h2 v-2 h2 z" Fill="Black" Width="12" Height="6" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </app:PixelFrame>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <!-- Clicking beside the block jumps a page. -->
+    <Style Selector="ScrollBar:vertical RepeatButton.page">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Panel Background="Transparent">
+            <Rectangle Width="2" Fill="Black" HorizontalAlignment="Center" />
+          </Panel>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ScrollBar:vertical Thumb:pointerover, ScrollBar:vertical RepeatButton.arrow:pointerover">
+      <Setter Property="Background" Value="#FFF200" />
+    </Style>
+    <Style Selector="ScrollBar:vertical Thumb:pressed, ScrollBar:vertical RepeatButton.arrow:pressed">
+      <Setter Property="Background" Value="#FFC90E" />
+    </Style>
+    <!-- A button most people can ignore: grey underlined text. -->
+    <Style Selector="Button.link">
+      <Setter Property="Foreground" Value="#999999" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Padding" Value="4" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+            <TextBlock Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" TextDecorations="Underline" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.link:pointerover">
+      <Setter Property="Foreground" Value="Black" />
+    </Style>
+    <!-- A button that is nothing but its drawing. -->
+    <Style Selector="Button.doodle">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="RenderTransform" Value="none" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.1" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button.doodle:pointerover">
+      <Setter Property="RenderTransform" Value="scale(1.06) rotate(-2deg)" />
+    </Style>
+    <Style Selector="Button.doodle:pressed">
+      <Setter Property="RenderTransform" Value="scale(0.95)" />
+    </Style>
+    <Style Selector="Button.doodle:pointerover /template/ ContentPresenter, Button.doodle:pressed /template/ ContentPresenter, Button.doodle:disabled /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.doodle:disabled">
+      <Setter Property="Opacity" Value="0.35" />
+    </Style>
+  </Application.Styles>
+</Application>

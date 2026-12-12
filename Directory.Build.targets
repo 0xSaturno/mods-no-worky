@@ -1,0 +1,12 @@
+<Project>
+
+  <!-- UAssetTool's project builds a self-contained single-file exe, which another app can't reference (NETSDK1151).
+       Only its IoStore reader/writer is used here, so build it as a plain library. -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'UAssetTool'">
+    <OutputType>Library</OutputType>
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>false</PublishSingleFile>
+    <UseAppHost>false</UseAppHost>
+  </PropertyGroup>
+
+</Project>
