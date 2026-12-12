@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:app="using:ModFixer.App"
         x:Class="ModFixer.App.MainWindow"
-        Title="Mods No Worky" Width="1000" Height="700" MinWidth="820" MinHeight="560"
+        Title="Mods No Worky" Icon="/icon.ico" Width="1000" Height="700" MinWidth="820" MinHeight="560"
         Background="#FFFDF5" WindowStartupLocation="CenterScreen">
   <Grid ColumnDefinitions="300,*" RowDefinitions="Auto,*,Auto" Margin="20">
 

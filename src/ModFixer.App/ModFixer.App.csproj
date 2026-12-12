@@ -8,6 +8,7 @@
     <AssemblyName>ModsNoWorky</AssemblyName>
     <AssemblyTitle>Mods No Worky</AssemblyTitle>
     <Product>Mods No Worky</Product>
+    <ApplicationIcon>icon.ico</ApplicationIcon>
     <RootNamespace>ModFixer.App</RootNamespace>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <!-- UAssetTool asks for the server collector, which trades memory for speed this app doesn't need. -->
@@ -34,7 +35,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ModFixer.Core\ModFixer.Core.csproj" />
-    <AvaloniaResource Include="doodles\*.png" />
+    <AvaloniaResource Include="doodles\*.png;icon.ico" />
   </ItemGroup>
 
   <!-- The exe is all anybody needs; the other projects leave these beside it. -->
