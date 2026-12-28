@@ -24,6 +24,10 @@
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <DebugType>none</DebugType>
+    <!-- Nothing here depends on a language, and not every Linux has the library .NET needs for it. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Building for Linux on Windows brings UAssetTool's .json files twice. OnlyTheExe deletes them anyway. -->
+    <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
   </PropertyGroup>
 
   <ItemGroup>

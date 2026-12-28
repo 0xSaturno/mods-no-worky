@@ -4,9 +4,9 @@ using UAssetTool.IoStore;
 namespace ModFixer.Core;
 
 /// <param name="FixUtoc">Null when nothing could be fixed.</param>
-public sealed record RepairResult(string? FixUtoc, int Materials, IReadOnlyList<string> Problems);
+public sealed record RepairResult(string? FixUtoc, int Files, IReadOnlyList<string> Problems);
 
-/// <summary>Writes a small add-on mod beside a broken one, holding only the edited materials. The mod itself is never touched.</summary>
+/// <summary>Writes a small add-on mod beside a broken one, holding only the edited files. The mod itself is never touched.</summary>
 public static partial class ModRepairer
 {
     /// <summary>
@@ -47,7 +47,7 @@ public static partial class ModRepairer
     /// <param name="all">The whole scan: when two mods need the same game material, both fixes get both edits, so either may win.</param>
     public static RepairResult Repair(ModReport mod, IReadOnlyList<ModReport> all, GamePaks game)
     {
-        if (mod.State == ModState.Outdated && mod.Repoints.Count == 0)
+        if (mod.State == ModState.Outdated && mod.Repoints.Count + mod.OldFiles.Count == 0)
         {
             Remove(mod.FixUtoc);
             return new RepairResult(null, 0, []);
@@ -57,20 +57,20 @@ public static partial class ModRepairer
         var packages = new List<(ulong Id, string Package, byte[] Data, IReadOnlyList<Repoint> Edits)>();
         using (var reader = new IoStoreReader(mod.UtocPath, GamePaks.AesKey))
         {
-            foreach (var group in mod.Repoints.Concat(mod.State == ModState.Optional ? mod.Guesses : []).GroupBy(r => (r.Id, r.InMod)))
+            var old = mod.OldFiles.Select(f => f.Id).ToHashSet();
+            var wanted = mod.Repoints.Concat(mod.State == ModState.Optional ? mod.Guesses : []).ToLookup(r => r.Id);
+            foreach (var (id, name, inMod) in wanted.SelectMany(g => g).Select(r => (r.Id, r.Package, r.InMod)).Concat(mod.OldFiles.Select(f => (f.Id, f.Package, true))).DistinctBy(f => f.Id))
             {
-                var edits = (group.Key.InMod ? group : group.Concat(all.SelectMany(m => m.Repoints)
-                        .Where(r => !r.InMod && r.Id == group.Key.Id)))
+                var edits = (inMod ? wanted[id] : wanted[id].Concat(all.SelectMany(m => m.Repoints).Where(r => !r.InMod && r.Id == id)))
                     .DistinctBy(r => r.From.ToLowerInvariant()).ToList();
-                var name = group.First().Package;
                 try
                 {
-                    var id = group.Key.Id;
-                    var data = group.Key.InMod
+                    var data = inMod
                         ? reader.ReadChunk(FIoChunkId.FromPackageId(new FPackageId(id), 0, EIoChunkType.ExportBundleData))
                         : game.Read(id) ?? throw new InvalidDataException("it is no longer in the game");
+                    if (old.Contains(id)) data = LayoutPatcher.Update(data, ZenPatcher.ReadHeader(data), PropertyLayouts.BuiltIn, () => game.Read(id), other => ReadFor(reader, game, other)) ?? data;
                     // A game material goes back to the mod's texture; a mod's material goes on to the game's new one.
-                    packages.Add((id, name, ZenPatcher.Redirect(data, edits.Select(e => group.Key.InMod ? (e.From, e.To) : (e.To, e.From))), edits));
+                    packages.Add((id, name, ZenPatcher.Redirect(data, edits.Select(e => inMod ? (e.From, e.To) : (e.To, e.From))), edits));
                 }
                 catch (InvalidDataException ex)
                 {
@@ -95,6 +95,10 @@ public static partial class ModRepairer
         }
         return new RepairResult(fix, packages.Count, problems);
     }
+
+    /// <summary>A package as the mod sees it: its own, or else the game's.</summary>
+    internal static byte[]? ReadFor(IoStoreReader mod, GamePaks game, ulong id) =>
+        FIoChunkId.FromPackageId(new FPackageId(id), 0, EIoChunkType.ExportBundleData) is var chunk && mod.HasChunk(chunk) ? mod.ReadChunk(chunk) : game.Read(id);
 
     public static void Remove(string fixUtoc)
     {

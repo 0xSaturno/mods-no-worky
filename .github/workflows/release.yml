@@ -1,4 +1,4 @@
-# Actions tab → Release → Run workflow. Builds the exe, zips it and publishes it as a GitHub release.
+# Actions tab → Release → Run workflow. Builds the app for Windows and Linux and publishes both as a GitHub release.
 # Run `modfixer-cli check` on your own PC first: it needs the game, so it can't run here.
 name: Release
 
@@ -28,12 +28,20 @@ jobs:
           dotnet-version: 8.0.x
 
       - name: Build
-        run: dotnet publish src/ModFixer.App -c Release -r win-x64 -o publish
+        run: |
+          dotnet publish src/ModFixer.App -c Release -r win-x64 -o publish
+          if ($LASTEXITCODE) { exit 1 }
+          dotnet publish src/ModFixer.App -c Release -r linux-x64 -o publish/linux
 
       - name: Zip
         run: Compress-Archive publish/ModsNoWorky.exe ModsNoWorky.zip
 
+      # Not a zip: made on Windows, it would lose the flag that lets Linux run the file.
+      - name: Pack for Linux
+        shell: bash
+        run: tar -czf ModsNoWorky-linux.tar.gz --mode=755 -C publish/linux ModsNoWorky
+
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v$env:RELEASE_VERSION" ModsNoWorky.zip --title "Mods No Worky $env:RELEASE_VERSION" --target $env:GITHUB_SHA --generate-notes
+        run: gh release create "v$env:RELEASE_VERSION" ModsNoWorky.zip ModsNoWorky-linux.tar.gz --title "Mods No Worky $env:RELEASE_VERSION" --target $env:GITHUB_SHA --generate-notes

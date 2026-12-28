@@ -18,6 +18,9 @@ public static class ZenPatcher
 
     public static FZenPackageHeader ReadHeader(byte[] package) => FZenPackageHeader.Deserialize(package, ZenHeaderVersion.NoExportInfo);
 
+    /// <param name="start">The first 8 bytes of a package, or more.</param>
+    public static int HeaderSize(ReadOnlySpan<byte> start) => BinaryPrimitives.ReadInt32LittleEndian(start[HeaderSizeOffset..]);
+
     /// <summary>Full package names the package imports, in import order.</summary>
     public static IReadOnlyList<string> ImportedNames(FZenPackageHeader header) =>
         [.. header.ImportedPackageNames.Zip(header.ImportedPackageNameNumbers, (name, number) => number == 0 ? name : $"{name}_{number - 1}")];

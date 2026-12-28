@@ -65,6 +65,17 @@ public static partial class GameLocator
     public static string PaksDir(string gameRoot) => Path.Combine(ContentDir(gameRoot), "Paks");
 
     /// <summary>
+    /// Where the game keeps its settings and hotfixes. On Linux it runs under Proton, so that is in its Wine prefix:
+    /// steamapps/common/MarvelRivals/… → steamapps/compatdata/2767030/pfx/…
+    /// </summary>
+    public static string SavedFolder(string paksFolder)
+    {
+        if (OperatingSystem.IsWindows()) return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Marvel", "Saved");
+        var steamapps = Path.GetFullPath(Path.Combine(paksFolder, "../../../../../.."));
+        return Path.Combine(steamapps, "compatdata", SteamAppId, "pfx", "drive_c", "users", "steamuser", "AppData", "Local", "Marvel", "Saved");
+    }
+
+    /// <summary>
     /// Default folder the scanner walks for mods. <c>~mods</c> under Paks is where the
     /// engine loads loose mod containers from, so that is where players put them.
     /// </summary>

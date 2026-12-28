@@ -2,9 +2,9 @@
 
 # Mods No Worky
 
-Marvel Rivals updated and now your mods look wrong? Luna fixes them. She'll be rude about it.
+Marvel Rivals updated and now your mods look wrong or crash the game? Luna fixes them. She'll be rude about it.
 
-1. Open `ModsNoWorky.exe`.
+1. Open `ModsNoWorky.exe`. On Linux: unpack the `.tar.gz` and run `ModsNoWorky`.
 2. Press **SCAN** to see which mods broke.
 3. Press **FIX**, then restart the game.
 

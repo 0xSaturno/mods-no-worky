@@ -243,7 +243,7 @@ public sealed partial class MainWindow : Window
     {
         int Count(ModState state) => _reports.Count(r => r.State == state);
         var (outdated, broken) = (Count(ModState.Outdated), Count(ModState.Broken));
-        if (outdated + broken == 0) return Count(ModState.OldShaders) == 0 ? $"All {_reports.Count} mods are fine!" : "Nothing left for me to fix.";
+        if (outdated + broken == 0) return Count(ModState.OldShaders) + Count(ModState.TooOld) == 0 ? $"All {_reports.Count} mods are fine!" : "Nothing left for me to fix.";
         var parts = new List<string>();
         if (outdated > 0) parts.Add(outdated == 1 ? "1 fix is outdated." : $"{outdated} fixes are outdated.");
         if (broken > 0) parts.Add(broken == 1 ? "1 mod is broken." : $"{broken} mods are broken.");
@@ -276,7 +276,7 @@ public sealed partial class MainWindow : Window
 
     private void ShowMods()
     {
-        ModState[] order = [ModState.Outdated, ModState.Broken, ModState.OldShaders, ModState.Optional, ModState.Fixed, ModState.Unreadable, ModState.Fine];
+        ModState[] order = [ModState.Outdated, ModState.Broken, ModState.TooOld, ModState.OldShaders, ModState.Optional, ModState.Fixed, ModState.Unreadable, ModState.Fine];
         var rows = _reports.Where(r => r.State != ModState.Fine || r.Notes.Count > 0)
             .OrderBy(r => Array.IndexOf(order, r.State)).ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase).Select(r => new ModRow(r)).ToList();
         ModList.ItemsSource = rows;

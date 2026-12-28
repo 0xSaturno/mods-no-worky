@@ -22,6 +22,7 @@ public sealed partial class GamePaks : IDisposable
     private HashSet<string>? _shaderMaps;
 
     public int PackageCount => _packages.Count;
+    public IEnumerable<ulong> Packages => _packages.Keys;
 
     /// <summary>The game's files are packed with Oodle, which isn't ours to ship: it is downloaded once, and checked before every use.</summary>
     public static bool NeedsOodle => OodleCompression.NeedsDownload;
@@ -40,7 +41,7 @@ public sealed partial class GamePaks : IDisposable
     private static IEnumerable<string> Files(string paksFolder)
     {
         // The launcher's hotfixes live outside the install, and the game mounts them too.
-        var hotfixes = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Marvel", "Saved");
+        var hotfixes = GameLocator.SavedFolder(paksFolder);
         return Directory.GetFiles(paksFolder, "*.utoc")
             .Concat(Directory.Exists(hotfixes)
                 ? Directory.GetFiles(hotfixes, "Patch_*.utoc", SearchOption.AllDirectories).Where(f => Path.GetFileName(Path.GetDirectoryName(f)) == "lite_paks")
@@ -176,7 +177,6 @@ public sealed partial class GamePaks : IDisposable
         }
     }
 
-    [GeneratedRegex(@"^Patch_
-.*?(\d+)_P\.", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"^Patch_.*?(\d+)_P\.", RegexOptions.IgnoreCase)]
     private static partial Regex PatchName();
 }

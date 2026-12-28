@@ -51,8 +51,9 @@ public static class OodleCompression
     private const string OODLE_DLL_NAME = "oo2core_9_win64"; // logical name, resolved per-platform
     private const string OODLE_DOWNLOAD_BASE_URL = "https://github.com/new-world-tools/go-oodle/releases/download/v0.2.3-files/";
     private const long OODLE_MIN_VALID_SIZE = 500_000; // 500KB minimum
-    // ModFixer: only this exact Windows library is ever loaded.
+    // ModFixer: only these exact libraries are ever loaded.
     private const string OODLE_WINDOWS_SHA256 = "6F5D41A7892EA6B2DB420F2458DAD2F84A63901C9A93CE9497337B16C195F457";
+    private const string OODLE_LINUX_SHA256 = "7354655EB25B587DC34CBF98696B91E30E6D7A3F0EEFAD3872E6C1B76EF86A6E";
 
     private static volatile bool _initialized = false;
     private static volatile bool _available = false;
@@ -269,8 +270,8 @@ public static class OodleCompression
         return IsExpected(File.ReadAllBytes(path));
     }
 
-    private static bool IsExpected(byte[] library) => !RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
-        || Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(library)) == OODLE_WINDOWS_SHA256;
+    private static bool IsExpected(byte[] library) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(library))
+        == (RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? OODLE_WINDOWS_SHA256 : OODLE_LINUX_SHA256);
 
     /// <summary>
     /// Download the Oodle library into the first writable library directory, the per-user one first (ModFixer).

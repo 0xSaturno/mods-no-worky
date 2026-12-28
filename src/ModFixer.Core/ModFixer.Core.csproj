@@ -9,6 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\external\UAssetTool\src\UAssetTool\UAssetTool.csproj" />
     <EmbeddedResource Include="Data\moved-textures.tsv.gz" LogicalName="moved-textures.tsv.gz" Condition="Exists('Data\moved-textures.tsv.gz')" />
+    <EmbeddedResource Include="Data\property-layouts.tsv.gz" LogicalName="property-layouts.tsv.gz" Condition="Exists('Data\property-layouts.tsv.gz')" />
   </ItemGroup>
 
 </Project>
